@@ -1,10 +1,13 @@
 name: Version Bump on Dependency PRs
 
 # Automatically bumps the PATCH version in pyproject.toml on pull requests
-# that change uv.lock, and pushes the change back into the PR branch. This
-# way the new version reaches main through the PR merge itself and the
-# release workflow never has to push to the protected main branch (the
-# 'Default' ruleset forbids that for every actor that cannot bypass).
+# that change uv.lock, refreshes uv.lock's own-package entry to match, and
+# pushes the change back into the PR branch. This way the new version
+# reaches main through the PR merge itself — with pyproject.toml AND
+# uv.lock in sync (previously the lock's own entry stayed one version
+# behind after every dependency merge) — and the release workflow never
+# has to push to the protected main branch (the 'Default' ruleset forbids
+# that for every actor that cannot bypass).
 #
 # Why this works without a PAT:
 #   The push targets the PR branch (unprotected), not main, so the default
@@ -13,12 +16,12 @@ name: Version Bump on Dependency PRs
 #   declaring `permissions: contents: write` elevates it for exactly this
 #   push (documented in "Troubleshooting Dependabot on GitHub Actions").
 #   The GITHUB_TOKEN cannot modify .github/workflows files, but the bump
-#   commit only touches pyproject.toml.
+#   commit only touches pyproject.toml and uv.lock.
 #
 # Why this cannot loop:
-#   Commits pushed with GITHUB_TOKEN do not re-trigger workflows, and the
-#   bump commit only touches pyproject.toml, so the uv.lock paths filter
-#   would keep this workflow from re-running on it anyway.
+#   Commits pushed with GITHUB_TOKEN do not re-trigger workflows, so the
+#   bump commit (pyproject.toml + uv.lock) cannot re-run this workflow,
+#   even though it matches the uv.lock paths filter.
 #
 # Idempotency: if the PR version already differs from main (bumped by an
 # earlier run or by hand), nothing is pushed.
@@ -51,6 +54,15 @@ jobs:
           # commit lands on the branch itself.
           ref: ${{ github.head_ref }}
           fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v1
+        with:
+          # latest uv: reads and writes uv.lock in exactly the format
+          # Dependabot (current uv) produces. CI's pinned 0.3.0 only
+          # installs FROM the lock, which keeps working unchanged.
+          version: "latest"
+          enable-cache: false
 
       - name: Bump PATCH version (idempotent)
         id: bump
@@ -85,12 +97,16 @@ jobs:
           echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Refresh uv.lock own-package entry
+        if: steps.bump.outputs.changed == 'true'
+        run: uv lock
+
       - name: Commit and push
         if: steps.bump.outputs.changed == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pyproject.toml
+          git add pyproject.toml uv.lock
           git commit -m "chore: bump version to ${{ steps.bump.outputs.new_version }} for dependency update"
           git push
