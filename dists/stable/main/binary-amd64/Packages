@@ -51,6 +51,23 @@ Description: Collection of server administration tools: notification utility, ma
 
 Package: opsbox
 Architecture: amd64
+Version: 0.7.13
+Priority: optional
+Section: utils
+Maintainer: MarcSchuh <MarcSchuh@users.noreply.github.com>
+Installed-Size: 80738
+Filename: pool/main/o/opsbox/opsbox_0.7.13_amd64.deb
+Size: 81679402
+MD5sum: 7e60a1fd3bf670f280c411db8eecdbf3
+SHA1: fe44a4f182919d35403fe2febd3fcb6a08b426ef
+SHA256: 3834cce7efa47d3ae81eb0eea22408c240ae8b4d2b09b7058f1e51c6f1914d8d
+SHA512: fddc1602488e9897b713dbdf9864e6dc7b9244d7994bc3efa868ad52d50176f84ea28e839a15efd46a7a15b07b30933a759cc8822a0f9a88c77001f651ffc245
+Description: Collection of server administration tools: notification utility, mail
+ checking, database backups, encrypted mail, restic backups, rsync
+ management, health monitoring and KVM snapshot management.
+
+Package: opsbox
+Architecture: amd64
 Version: 0.7.8
 Priority: optional
 Section: utils
