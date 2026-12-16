@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Check out the PR branch, not the merge ref, so the bump
           # commit lands on the branch itself.
@@ -56,7 +56,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v1
+        uses: astral-sh/setup-uv@v7
         with:
           # latest uv: reads and writes uv.lock in exactly the format
           # Dependabot (current uv) produces. CI's pinned 0.3.0 only
