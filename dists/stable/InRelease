@@ -4,30 +4,30 @@ Hash: SHA512
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Wed, 16 Dec 2026 21:55:26 +0000
+Date: Wed, 16 Dec 2026 22:01:33 +0000
 Description: OpsBox APT Repository
 Origin: OpsBox
 Suite: stable
 MD5Sum:
- b9237fcab225319161ac5dbb220fc2cc              157 Release
- ae5ab959bbf6b9d9cff191dacd37ff31             5204 main/binary-amd64/Packages
- d845dcdc4b5bf64997a891fd1838ba0a             1674 main/binary-amd64/Packages.gz
+ 8354d84d8cddcc63cd5102d830d3cb7b              157 Release
+ 2a000d090aa19176d747df3e9730042f             5204 main/binary-amd64/Packages
+ d873d1ac858121fe6f900154635f81c5             1675 main/binary-amd64/Packages.gz
 SHA1:
- f1b9c04a2a5fcc0123c0da543289b7775f8baf74              157 Release
- e60fef831985fbe3fb6b096902d900db64b66cbc             5204 main/binary-amd64/Packages
- 743525d919fbe631ea9a4b6e14cc23e37bb5ef00             1674 main/binary-amd64/Packages.gz
+ 3750ddddd8cddb96be237c85f011daa90f5ead13              157 Release
+ b845d7c3c9d5146c1ffdb553237bd68f6f57c8de             5204 main/binary-amd64/Packages
+ 8a480ffb53d7e43b5777a9c5aa8cd75fa200e145             1675 main/binary-amd64/Packages.gz
 SHA256:
- 46ecafd8d5bcdce48de1cb7c8f3112a98d68c502c390ea7017352aa8740e5246              157 Release
- 915a7c5785917e790d245ec22b8433928eebe764d5997ad34d85df8322b9efb7             5204 main/binary-amd64/Packages
- 03563927cd0c432cb1521a092f4a636d10353d45491f6643a216cf0dcf6d7e9b             1674 main/binary-amd64/Packages.gz
+ 65223a499f6b7c5762c97ad1e0ee493faf891f1071a6764d865e5d506a144843              157 Release
+ 6ac0b69fb273ac80330e9ec81e17de1b6ed1fc51a085dd05ac79b839f2430a21             5204 main/binary-amd64/Packages
+ 65d40dfd156f66ec4ea11d78be3e39cced823f84fce85dab855fa4225cb7a482             1675 main/binary-amd64/Packages.gz
 SHA512:
- e4d0a3f94cab84e4db0f29cbbacdfd02e224e6c30e6de69459d3e7a4c92fde777a22f34a641dd1197b8c3f6edb81739e9c388625ade14ee3f07e09ae8124b617              157 Release
- 6b6bf4ab0b04045c11f663e3c145cb5a0b8a501ec95e07bd89b7ba4f582e2feee71b66f7f567a4497b25de5e065d1daab6e356fb33e7f28fa715dab9d73a9b5f             5204 main/binary-amd64/Packages
- 9a2453889805c4d9c86e62d00a6b0d2fdb74a1e29f05955ba4556882bc44f422e28d4e14d0dd152c28e133e15c73df202d47fb60164f516e9b25deebe9756472             1674 main/binary-amd64/Packages.gz
+ 174615699131808a213c7dc666bce9fc8600b9e09a305e859f0b435eb6f257fce2b2607a884de2753d44c7feb77a0069de4dc06f34ad1a5669ee2a51b9a1d623              157 Release
+ b6900d642a2c73531dfb2774a4a20264ffb6fe68dff3263ec8587b34669a28c7de1a443c9fdd8b01852d35592a2b7cdfe39120094897c71540d5673ace1b0461             5204 main/binary-amd64/Packages
+ 92e85a7f94a56bdf80d6d3a3c90c1583e372d2623d70d1e68d20c0258977aad7b9a84a48df29e123f27cf70b5745c33cdfb4d047f35fa043168539d1ec0c6eef             1675 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQQC8OkrBdgDWxr41DAg/q1mu4PmjAUCayMIzgAKCRAg/q1mu4Pm
-jLBRAP9FT/M5UuqNqgvLPbxDQom+ikReJzjVOFMkwSIHe4GVFQD9G1HUU/W9VCwP
-7nCpBt9qvPYzVv3QNCXxVAi3Spi8jw8=
-=p7NP
+iHUEARYKAB0WIQQC8OkrBdgDWxr41DAg/q1mu4PmjAUCayMKPQAKCRAg/q1mu4Pm
+jD2wAQD0csPR1M7okgnJ4q0zihhBGXkOb7WqmcRNYb5k9FuIqQD+JZeOty0osEiX
+cPDtaIHUcCGWhJrgReJYLZ4s79cYewQ=
+=poqP
 -----END PGP SIGNATURE-----
