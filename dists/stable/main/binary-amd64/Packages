@@ -72,13 +72,13 @@ Version: 0.7.14
 Priority: optional
 Section: utils
 Maintainer: MarcSchuh <MarcSchuh@users.noreply.github.com>
-Installed-Size: 80772
+Installed-Size: 80776
 Filename: pool/main/o/opsbox/opsbox_0.7.14_amd64.deb
-Size: 81716508
-MD5sum: 4e67ab751c495925229e3c08c95bfb5b
-SHA1: dac9484c1ebd1366afdb3a8e79ec47d275480f41
-SHA256: 59b194fbf07a719e035ae1200bb2b8906c55820a7e110dedfad30c58a3f7b1f1
-SHA512: 7983d40d6a3c709218f8ed1bd138c06b9958966ae4e3c41099b16c078fc78cfab39211c30be46f7509efe318b2ab05d6bf7c254bf3c6660c8707aedde7e468ba
+Size: 81720446
+MD5sum: edbaf8d56ad87c7b5f0ebf33fccd7075
+SHA1: e586a05fa089529adffd20fe102c73071a075db8
+SHA256: a9f0d38d8fb3b893122ec33bb1599308919fe376a246fd998e1f3782446d2532
+SHA512: dcdfac2f14a7adaf2d0d117ae95d47b4345a428ad170cd851c9f8b311606678b8d3e27f893a25f402d7c39fd6195d712535046c5be3768c1ec16815bba720830
 Description: Collection of server administration tools: notification utility, mail
  checking, database backups, encrypted mail, restic backups, rsync
  management, health monitoring and KVM snapshot management.
