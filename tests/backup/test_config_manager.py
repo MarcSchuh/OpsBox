@@ -131,6 +131,150 @@ class TestConfigManager:
             ):
                 ConfigManager.load_config(str(config_file))
 
+    def test_load_config_applies_defaults(self) -> None:
+        """Test that every optional field falls back to its documented default."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.yaml"
+            email_settings = Path(temp_dir) / "email.json"
+            backup_source = Path(temp_dir) / "source"
+            backup_source.mkdir()
+            email_settings.touch()
+
+            config_file.write_text(
+                f"backup_source: {backup_source}\n"
+                "excluded_files: []\n"
+                "backup_target: sftp:user@host:/repo\n"
+                "password_lookup_1: service\n"
+                "password_lookup_2: username\n"
+                f"email_settings_path: {email_settings}\n"
+                "file_to_check: file.txt\n",
+            )
+
+            config = ConfigManager.load_config(str(config_file))
+
+            assert config.keep_last == "10"
+            assert config.keep_daily == "21"
+            assert config.keep_monthly == "5"
+            assert config.ssh_key_max_retries == 12
+            assert config.restic_password is None
+            assert config.min_source_entries == 1
+            assert config.check_read_data_subset == "20%"
+            assert config.command_timeout is None
+            assert config.monitored_folders == []
+            assert config.backup_title == "Default backup title"
+            assert config.deletion_threshold is None
+            assert config.alteration_threshold is None
+            assert config.addition_threshold is None
+            assert config.ssh_key is None
+            assert config.ssh_user is None
+            assert config.network_host is None
+
+    def test_load_config_applies_explicit_values(self) -> None:
+        """Test that every optional field is read from the file when present."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.yaml"
+            email_settings = Path(temp_dir) / "email.json"
+            backup_source = Path(temp_dir) / "source"
+            backup_source.mkdir()
+            email_settings.touch()
+
+            config_file.write_text(
+                f"backup_source: {backup_source}\n"
+                "excluded_files: ['*.tmp']\n"
+                "backup_target: sftp:user@host:/repo\n"
+                f"email_settings_path: {email_settings}\n"
+                "file_to_check: file.txt\n"
+                "restic_password: direct_password_123\n"
+                "keep_last: '3'\n"
+                "keep_daily: '4'\n"
+                "keep_monthly: '6'\n"
+                "ssh_key_max_retries: 5\n"
+                "deletion_threshold: 10\n"
+                "alteration_threshold: 20\n"
+                "addition_threshold: 30\n"
+                "monitored_folders:\n"
+                "  - /monitor/a\n"
+                "  - /monitor/b\n"
+                "backup_title: My custom title\n"
+                "min_source_entries: 7\n"
+                "check_read_data_subset: 100%\n"
+                "command_timeout: 300\n"
+                "ssh_key: /home/user/.ssh/id_ed25519\n"
+                "ssh_user: backup\n"
+                "network_host: backup.example.com\n",
+            )
+
+            config = ConfigManager.load_config(str(config_file))
+
+            assert config.keep_last == "3"
+            assert config.keep_daily == "4"
+            assert config.keep_monthly == "6"
+            assert config.ssh_key_max_retries == 5
+            assert config.restic_password == "direct_password_123"
+            assert config.deletion_threshold == 10
+            assert config.alteration_threshold == 20
+            assert config.addition_threshold == 30
+            assert config.monitored_folders == ["/monitor/a", "/monitor/b"]
+            assert config.backup_title == "My custom title"
+            assert config.min_source_entries == 7
+            assert config.check_read_data_subset == "100%"
+            assert config.command_timeout == 300
+            assert config.ssh_key == "/home/user/.ssh/id_ed25519"
+            assert config.ssh_user == "backup"
+            assert config.network_host == "backup.example.com"
+            assert config.password_lookup_1 is None
+            assert config.password_lookup_2 is None
+
+    def test_load_config_coerces_numeric_strings(self) -> None:
+        """Test that YAML string values are coerced for numeric fields."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.yaml"
+            email_settings = Path(temp_dir) / "email.json"
+            backup_source = Path(temp_dir) / "source"
+            backup_source.mkdir()
+            email_settings.touch()
+
+            config_file.write_text(
+                f"backup_source: {backup_source}\n"
+                "excluded_files: []\n"
+                "backup_target: sftp:user@host:/repo\n"
+                "password_lookup_1: service\n"
+                "password_lookup_2: username\n"
+                f"email_settings_path: {email_settings}\n"
+                "file_to_check: file.txt\n"
+                'ssh_key_max_retries: "8"\n'
+                'min_source_entries: "9"\n',
+            )
+
+            config = ConfigManager.load_config(str(config_file))
+
+            assert config.ssh_key_max_retries == 8
+            assert config.min_source_entries == 9
+
+    def test_load_config_from_yml_extension(self) -> None:
+        """Test that the .yml extension is treated as YAML as well."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_file = Path(temp_dir) / "config.yml"
+            email_settings = Path(temp_dir) / "email.json"
+            backup_source = Path(temp_dir) / "source"
+            backup_source.mkdir()
+            email_settings.touch()
+
+            config_file.write_text(
+                f"backup_source: {backup_source}\n"
+                "excluded_files: []\n"
+                "backup_target: sftp:user@host:/repo\n"
+                "password_lookup_1: service\n"
+                "password_lookup_2: username\n"
+                f"email_settings_path: {email_settings}\n"
+                "file_to_check: file.txt\n",
+            )
+
+            config = ConfigManager.load_config(str(config_file))
+
+            assert config.backup_target == "sftp:user@host:/repo"
+            assert config.keep_last == "10"
+
 
 class TestBackupConfig:
     """Test cases for BackupConfig validation."""
@@ -406,6 +550,118 @@ class TestBackupConfig:
             assert config.keep_daily == "21"
             assert config.keep_monthly == "5"
             assert config.ssh_key_max_retries == 12
+
+    @staticmethod
+    def _base_kwargs(temp_dir: str) -> dict[str, str]:
+        """Return valid BackupConfig kwargs for a temp directory."""
+        email_settings = Path(temp_dir) / "email.json"
+        backup_source = Path(temp_dir) / "source"
+        backup_source.mkdir()
+        email_settings.touch()
+        return {
+            "backup_source": str(backup_source),
+            "excluded_files": ["*.tmp"],
+            "backup_target": "sftp:user@host:/repo",
+            "password_lookup_1": "service",
+            "password_lookup_2": "username",
+            "email_settings_path": str(email_settings),
+            "file_to_check": "file.txt",
+        }
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            "deletion_threshold",
+            "alteration_threshold",
+            "addition_threshold",
+        ],
+    )
+    def test_backup_config_threshold_must_be_non_negative_int(self, field) -> None:
+        """Test that thresholds reject negatives, non-integers and accept zero."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = self._base_kwargs(temp_dir)
+
+            for invalid_value in (-1, "5", 1.5):
+                with pytest.raises(
+                    InvalidResticConfigError,
+                    match=f"'{field}' must be a non-negative integer or null",
+                ):
+                    BackupConfig(**{**base, field: invalid_value})
+
+            for valid_value in (0, 100):
+                config = BackupConfig(**{**base, field: valid_value})
+                assert getattr(config, field) == valid_value
+
+    def test_backup_config_min_source_entries_validation(self) -> None:
+        """Test min_source_entries rejects negatives and non-integers."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = self._base_kwargs(temp_dir)
+
+            for invalid_value in (-1, "5", 1.5):
+                with pytest.raises(
+                    InvalidResticConfigError,
+                    match="'min_source_entries' must be a non-negative integer",
+                ):
+                    BackupConfig(**{**base, "min_source_entries": invalid_value})
+
+            for valid_value in (0, 1, 500):
+                config = BackupConfig(**{**base, "min_source_entries": valid_value})
+                assert config.min_source_entries == valid_value
+
+    def test_backup_config_command_timeout_validation(self) -> None:
+        """Test command_timeout accepts None/positive ints, rejects the rest."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = self._base_kwargs(temp_dir)
+
+            for invalid_value in (0, -5, "60", 1.5, True):
+                with pytest.raises(
+                    InvalidResticConfigError,
+                    match="'command_timeout' must be a positive integer",
+                ):
+                    BackupConfig(**{**base, "command_timeout": invalid_value})
+
+            for valid_value in (None, 1, 300):
+                config = BackupConfig(**{**base, "command_timeout": valid_value})
+                assert config.command_timeout == valid_value
+
+    def test_backup_config_check_read_data_subset_validation(self) -> None:
+        """Test check_read_data_subset rejects empty or blank values."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = self._base_kwargs(temp_dir)
+
+            for invalid_value in ("", "   "):
+                with pytest.raises(
+                    InvalidResticConfigError,
+                    match="'check_read_data_subset' must be a non-empty value",
+                ):
+                    BackupConfig(**{**base, "check_read_data_subset": invalid_value})
+
+            config = BackupConfig(**{**base, "check_read_data_subset": "100%"})
+            assert config.check_read_data_subset == "100%"
+
+    def test_backup_config_whitespace_password_falls_back_to_lookups(self) -> None:
+        """Test that a whitespace-only restic_password is treated as absent."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = self._base_kwargs(temp_dir)
+
+            config = BackupConfig(**{**base, "restic_password": "   "})
+
+            assert config.restic_password == "   "
+            assert config.password_lookup_1 == "service"
+
+            # Whitespace-only password without lookups must be rejected
+            with pytest.raises(
+                InvalidResticConfigError,
+                match="Either 'restic_password' must be provided",
+            ):
+                BackupConfig(
+                    backup_source=base["backup_source"],
+                    excluded_files=["*.tmp"],
+                    backup_target="sftp:user@host:/repo",
+                    email_settings_path=base["email_settings_path"],
+                    file_to_check="file.txt",
+                    restic_password="   ",
+                )
 
 
 if __name__ == "__main__":

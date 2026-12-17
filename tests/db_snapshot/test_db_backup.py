@@ -1104,5 +1104,123 @@ class TestDBBackupFullProcess:
                     assert backup.metrics["success"] is False
 
 
+class TestDBBackupCommandConstruction:
+    """Test cases for the docker command construction."""
+
+    def _make_backup(
+        self,
+        temp_dir: str,
+        compression_level: int = 6,
+    ) -> DBBackup:
+        """Create a DBBackup instance with a mock email client."""
+        logger = logging.getLogger("test")
+        email_client = MagicMock(spec=EncryptedMail)
+        email_client.send_mail_with_retries = MagicMock()
+
+        backup_dir = Path(temp_dir) / "backups"
+        backup_dir.mkdir()
+        env_file = Path(temp_dir) / ".env"
+        env_file.write_text(
+            "DB_USER=testuser\nDB_PASSWORD=testpass\nDB_NAME=testdb\n",
+        )
+
+        return DBBackup(
+            backup_dir=backup_dir,
+            container_name="test_container",
+            env_file=env_file,
+            retention_days=30,
+            logger=logger,
+            email_client=email_client,
+            compression_level=compression_level,
+        )
+
+    def test_connection_test_builds_command(self) -> None:
+        """Test the exact command used for the connection test."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            backup = self._make_backup(temp_dir)
+
+            with patch("subprocess.run") as mock_run:
+                mock_run.return_value = Mock(returncode=0)
+
+                assert backup._test_database_connection() is True
+                mock_run.assert_called_once_with(
+                    [
+                        "docker",
+                        "exec",
+                        "test_container",
+                        "mariadb",
+                        "--user=testuser",
+                        "--password=testpass",
+                        "testdb",
+                        "-e",
+                        "SHOW TABLES;",
+                    ],
+                    check=True,
+                    capture_output=True,
+                )
+
+    def test_create_backup_builds_docker_command(self) -> None:
+        """Test the exact docker exec command used for the dump.
+
+        NOTE(security): the DB password is currently interpolated into the
+        shell command line (visible via ps, injection-prone). These tests pin
+        the *current* behavior on purpose; the planned fix must update the
+        source and these assertions in the same change.
+        """
+        with tempfile.TemporaryDirectory() as temp_dir:
+            backup = self._make_backup(temp_dir)
+
+            with patch("subprocess.run") as mock_run:
+                mock_run.return_value = Mock(returncode=0)
+                backup._create_backup()
+
+                mock_run.assert_called_once()
+                args, kwargs = mock_run.call_args
+                assert args[0] == [
+                    "docker",
+                    "exec",
+                    "test_container",
+                    "sh",
+                    "-c",
+                    (
+                        'exec mariadb-dump --user="testuser" '
+                        '--password="testpass" "testdb" | gzip -6'
+                    ),
+                ]
+                assert kwargs["check"] is True
+                assert kwargs["stderr"] == subprocess.PIPE
+                assert kwargs["text"] is False
+                assert kwargs["stdout"] is not None
+
+    @pytest.mark.parametrize(
+        ("compression_level", "expected_gzip_flag"),
+        [
+            (1, "gzip -1"),
+            (6, "gzip -6"),
+            (9, "gzip -9"),
+        ],
+    )
+    def test_create_backup_compression_level_in_command(
+        self,
+        compression_level: int,
+        expected_gzip_flag: str,
+    ) -> None:
+        """Test that the configured compression level reaches the gzip call."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            backup = self._make_backup(
+                temp_dir,
+                compression_level=compression_level,
+            )
+
+            with patch("subprocess.run") as mock_run:
+                mock_run.return_value = Mock(returncode=0)
+                backup._create_backup()
+
+                dump_command = mock_run.call_args.args[0][5]
+                assert dump_command.endswith(expected_gzip_flag)
+                assert 'mariadb-dump --user="testuser"' in dump_command
+                assert '"testdb"' in dump_command
+
+
 if __name__ == "__main__":
     pytest.main([__file__])
