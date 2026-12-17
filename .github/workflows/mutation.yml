@@ -1,0 +1,89 @@
+name: Mutation Testing
+
+on:
+  schedule:
+    # Nightly at 02:17 UTC (03:17 CET) — off the top of the hour to dodge
+    # GitHub's schedule congestion. Not run on PRs: the required checks
+    # would break if a mutant survives; this job is report-only.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  UV_VERSION: "0.3.0"
+  MUTMUT_VERSION: "3.10.0"
+
+jobs:
+  mutation:
+    name: Mutation Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev libglib2.0-dev
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            .venv
+            .uv/cache
+          key: ${{ runner.os }}-uv-${{ hashFiles('**/uv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-uv-
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run mutation tests
+        run: |
+          uv run --with "mutmut==${MUTMUT_VERSION}" --no-sync mutmut run --max-children "$(nproc)" > mutmut.log 2>&1 || { tail -c 3000 mutmut.log; exit 1; }
+
+      - name: Collect and summarize results
+        if: always()
+        run: |
+          uv run --with "mutmut==${MUTMUT_VERSION}" --no-sync mutmut results --all true > results.txt || true
+          grep -v ': killed$' results.txt > survivors.txt || true
+          awk -F': ' '{ n[$2]++; all++ } END { for (k in n) print k ": " n[k]; printf "score: %.1f%% killed\n", 100 * n["killed"] / all }' results.txt | tee stats.txt
+          {
+            echo "## Mutation Testing Results"
+            echo
+            echo '```'
+            cat stats.txt
+            echo '```'
+            echo
+            echo "### Surviving mutants (tests to strengthen)"
+            echo
+            echo '```'
+            cat survivors.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mutation results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-results
+          path: |
+            survivors.txt
+            results.txt
+            stats.txt
+            mutmut.log
