@@ -46,6 +46,7 @@ coverage.xml
 htmlcov/
 .tox/
 .nox/
+mutants/
 
 # mypy
 .mypy_cache/
