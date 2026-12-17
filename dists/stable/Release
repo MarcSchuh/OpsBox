@@ -1,23 +1,23 @@
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Thu, 17 Dec 2026 17:57:31 +0000
+Date: Thu, 17 Dec 2026 18:21:07 +0000
 Description: OpsBox APT Repository
 Origin: OpsBox
 Suite: stable
 MD5Sum:
- 71a59ffff18985181ccdebc40390607f              157 Release
- 3ac4e7740a4327d70af55f0e6e68fee9             5204 main/binary-amd64/Packages
- cb61bb219d6a04522fc0fcd40d43f01c             1672 main/binary-amd64/Packages.gz
+ fce6dc0222fd6e99df1db9ba199ebf27              157 Release
+ 2ad98c73844f95148f3e36543614e1f5             5204 main/binary-amd64/Packages
+ 4d0a4fefdfce4d2dbc1e166932b9180c             1672 main/binary-amd64/Packages.gz
 SHA1:
- 7ee6e4c941076fea15221f8f3348abd9992145ad              157 Release
- 4618857bd2123d2acb15b0b4281504235b9b5590             5204 main/binary-amd64/Packages
- 043c4bf989cf05ca6234cb931e4daeefd8e4f8b5             1672 main/binary-amd64/Packages.gz
+ 3d8547b6ab5a8fd302b2250d3e381935fbd1a2d2              157 Release
+ 96f1dd3baf36fd09885143f4c2ab54a18d969480             5204 main/binary-amd64/Packages
+ 419c7d00ccba985eae22a771b46a5e575b9fc8e6             1672 main/binary-amd64/Packages.gz
 SHA256:
- 0ac66c8365ab4f03dd1cf5ece7f6ce659192c7fe1bba47c42f69df9ca558e254              157 Release
- bddfca28954c449f76671872c16bc6ac94d0bff66e38ee9b31129b7da7b4ce2c             5204 main/binary-amd64/Packages
- eacdcf9d5b2b760e1ff4fefad52fe2bd0858d9a5d2f4c2261cbccc58de246cfb             1672 main/binary-amd64/Packages.gz
+ a551a60187367d57ed48f5697cd5a38ba5a218b63b6ad2ddb3506fe5e410ee3c              157 Release
+ dbb1866329ad23c798f0c310c0c920e83983398e2abf402e7d4eb8b50a4b759e             5204 main/binary-amd64/Packages
+ c7d71cd5c141090942df18065e46ad17d793a94173e21a03b48bfb47b60e9e98             1672 main/binary-amd64/Packages.gz
 SHA512:
- c994495b02e61a82b69bf1a1c4c2b5fab08e8ef47d9f28a1e10a06367e3158e2d1931eb279d4a99a68dd9d243458abb4bffc167be2adcd5c2d0fcebf54bcd569              157 Release
- 9ac6cddb7d020848a8cae831eb5aaf5213f4cc583ca1c700056b19ce9b697942cf7e25aeccd522f42f13f7838a4fcaf34385b21d6a9a37fdaf2ac773ed8754ed             5204 main/binary-amd64/Packages
- 86a11f34e40657edbecc14d9f4dc51a9cf2adf2ff3048a7bedb5d6fa3fbd2c805f33eb66e28781d7ee514a585ac35a61896a76acffcfa5321bd26d63566cd965             1672 main/binary-amd64/Packages.gz
+ 175039663efceb6ecd4b535b341b3324078af055180e74c443799327ba3f5c3b478f5736ddd8b31fdb50c8902da0ff6019c4bc6e4e40ba110e99add871b4b51e              157 Release
+ 94fef9b59275f5204140d477a17185ae8a42de87a12afae9c7d3ef4ec71801d4566d4de341e467f0836fd6cc24a5cd6e93263d1c2aab21bbcffc85a9462d4ec0             5204 main/binary-amd64/Packages
+ ae7588c76cf396d424ea78fa72a8f5a970f3ed5b5b2efc6d6ff4af6f582233848d15e7c2a9cc68cfd27369db1c68f013664672850726cbbc8945eae51b6ea90c             1672 main/binary-amd64/Packages.gz
