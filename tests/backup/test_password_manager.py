@@ -170,6 +170,61 @@ class TestPasswordManager:
 
             assert password == "password_with_whitespace"
 
+    def test_secret_tool_invoked_with_exact_command_and_kwargs(
+        self,
+        password_manager,
+    ) -> None:
+        """Test that secret-tool runs with the exact command line and safety kwargs."""
+        mock_result = Mock()
+        mock_result.returncode = 0
+        mock_result.stdout = "retrieved_password_123\n"
+
+        with patch("subprocess.run", return_value=mock_result) as mock_run:
+            password = password_manager.get_restic_password(
+                password_lookup_1="service",
+                password_lookup_2="username",
+                restic_password=None,
+            )
+
+            assert password == "retrieved_password_123"
+            mock_run.assert_called_once_with(
+                ["secret-tool", "lookup", "service", "username"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+
+    def test_direct_password_skips_secret_tool(self, password_manager) -> None:
+        """Test that a direct password never triggers a secret-tool call."""
+        with patch("subprocess.run") as mock_run:
+            password = password_manager.get_restic_password(
+                password_lookup_1="service",
+                password_lookup_2="username",
+                restic_password="direct_password_123",
+            )
+
+            assert password == "direct_password_123"
+            mock_run.assert_not_called()
+
+    def test_secret_tool_failure_logs_error(self, password_manager) -> None:
+        """Test that a non-zero secret-tool exit is logged with its stderr."""
+        mock_result = Mock()
+        mock_result.returncode = 1
+        mock_result.stderr = "secret not found"
+
+        with patch("subprocess.run", return_value=mock_result):
+            with pytest.raises(PasswordRetrievalFailedError):
+                password_manager.get_restic_password(
+                    password_lookup_1="service",
+                    password_lookup_2="username",
+                    restic_password=None,
+                )
+
+            password_manager.logger.error.assert_called_once_with(
+                "secret-tool returned non-zero exit code: secret not found",
+            )
+
 
 if __name__ == "__main__":
     pytest.main([__file__])

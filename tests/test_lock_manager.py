@@ -3,6 +3,7 @@
 import fcntl
 import logging
 import os
+import re
 import tempfile
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -435,6 +436,109 @@ class TestLockManager:
                 assert str(exc_info.value) == expected_message
             finally:
                 os.close(holder_fd)
+
+
+class TestLockManagerHolderInfo:
+    """Test cases for the lock holder diagnostics."""
+
+    HOLDER_INFO_PATTERN = re.compile(r"pid=\d+ host=\S+ acquired=.+")
+
+    def test_holder_info_has_exact_format(self) -> None:
+        """Test that holder info matches the documented pid/host/acquired format."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            lock_file = Path(temp_dir) / "test.lock"
+            logger = Mock(spec=logging.Logger)
+
+            lock_manager = LockManager(lock_file=lock_file, logger=logger)
+            lock_manager.create_lock()
+            try:
+                contents = lock_file.read_text()
+                assert self.HOLDER_INFO_PATTERN.fullmatch(contents)
+                assert contents.startswith(f"pid={os.getpid()} ")
+            finally:
+                lock_manager.release_lock()
+
+    def test_holder_info_truncates_stale_content(self) -> None:
+        """Test that stale (longer) holder info is fully overwritten."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            lock_file = Path(temp_dir) / "test.lock"
+            logger = Mock(spec=logging.Logger)
+            # Left behind by a previous (crashed) holder and longer than the
+            # new content, so a missing truncate would leave residue behind.
+            lock_file.write_text("pid=1 host=old acquired=old " + "x" * 200)
+
+            lock_manager = LockManager(lock_file=lock_file, logger=logger)
+            lock_manager.create_lock()
+            try:
+                contents = lock_file.read_text()
+                assert self.HOLDER_INFO_PATTERN.fullmatch(contents)
+                assert "x" * 200 not in contents
+            finally:
+                lock_manager.release_lock()
+
+    def test_holder_info_write_error_is_not_fatal(self) -> None:
+        """Test that lock acquisition survives a failing holder-info write."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            lock_file = Path(temp_dir) / "test.lock"
+            logger = Mock(spec=logging.Logger)
+
+            lock_manager = LockManager(lock_file=lock_file, logger=logger)
+            with patch("os.fsync", side_effect=OSError("disk full")):
+                lock_manager.create_lock()
+
+            try:
+                assert lock_manager._lock_fd is not None
+                logger.debug.assert_called_once()
+            finally:
+                lock_manager.release_lock()
+
+    def test_read_holder_info_empty_lock_file(self) -> None:
+        """Test the fallback for an empty lock file."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            lock_file = Path(temp_dir) / "test.lock"
+            lock_file.touch()
+            logger = Mock(spec=logging.Logger)
+
+            lock_manager = LockManager(lock_file=lock_file, logger=logger)
+            fd = os.open(lock_file, os.O_RDWR | os.O_CREAT, 0o644)
+            try:
+                assert lock_manager._read_holder_info(fd) == "unknown (lock file empty)"
+            finally:
+                os.close(fd)
+
+    def test_read_holder_info_read_error(self) -> None:
+        """Test the fallback when the lock file cannot be read."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            lock_file = Path(temp_dir) / "test.lock"
+            logger = Mock(spec=logging.Logger)
+
+            lock_manager = LockManager(lock_file=lock_file, logger=logger)
+            fd = os.open(lock_file, os.O_RDWR | os.O_CREAT, 0o644)
+            try:
+                with patch("os.read", side_effect=OSError("io error")):
+                    assert (
+                        lock_manager._read_holder_info(fd)
+                        == "unknown (could not read lock file)"
+                    )
+            finally:
+                os.close(fd)
+
+    def test_lock_file_created_with_standard_permissions(self) -> None:
+        """Test that the lock file is created with 0o644 permissions."""
+        previous_umask = os.umask(0o022)
+        try:
+            with tempfile.TemporaryDirectory() as temp_dir:
+                lock_file = Path(temp_dir) / "test.lock"
+                logger = Mock(spec=logging.Logger)
+
+                lock_manager = LockManager(lock_file=lock_file, logger=logger)
+                lock_manager.create_lock()
+                try:
+                    assert (lock_file.stat().st_mode & 0o777) == 0o644
+                finally:
+                    lock_manager.release_lock()
+        finally:
+            os.umask(previous_umask)
 
 
 if __name__ == "__main__":

@@ -84,6 +84,8 @@ indent-style = "space"
 "tests/**/*" = ["S101", "S105", "S106", "S108", "PLR0913", "ANN001", "ANN003", "PLR2004", "SIM117", "ARG001", "ARG002", "SLF001"]
 "src/opsbox/db_snapshot/db_backup.py" = ["BLE001", "PLR0913", "PLR0917"]
 "src/opsbox/rsync/rsync_manager.py" = ["BLE001", "N999"]
+# Helper scripts parse CI-generated reports and print their output by design.
+"scripts/*" = ["S314", "T201", "INP001"]
 
 # MyPy configuration
 [tool.mypy]
@@ -145,3 +147,19 @@ dev = [
     "ruff>=0.17.2",
     "types-PyYAML>=6.0.0",
 ]
+
+# Mutation tests: scope limited to the security-critical core modules;
+# everything else (CLI plumbing, email flows) would drown the signal.
+# Run nightly by .github/workflows/mutation.yml (report-only). mutmut is
+# injected at runtime via `uv run --with mutmut`, so it is NOT a project
+# dependency and uv.lock stays untouched.
+[tool.mutmut]
+source_paths = ["src/"]
+only_mutate = [
+    "src/opsbox/backup/config_manager.py",
+    "src/opsbox/backup/password_manager.py",
+    "src/opsbox/db_snapshot/db_backup.py",
+    "src/opsbox/locking/lock_manager.py",
+]
+also_copy = ["tests/"]
+pytest_add_cli_args_test_selection = ["tests/", "-x", "-q"]
