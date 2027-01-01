@@ -35,7 +35,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
@@ -213,7 +213,7 @@ jobs:
         # retries and failed the whole step on a single 404 (softprops#369);
         # v3.0.2+ regressed on uploads to *existing* releases (softprops#836),
         # which is this workflow's normal case, so stay on v3.0.1.
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ steps.create-tag.outputs.tag }}
           name: Release ${{ steps.create-tag.outputs.tag }}
